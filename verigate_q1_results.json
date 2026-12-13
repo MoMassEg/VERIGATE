@@ -20342,5 +20342,347 @@
         "bfrr_p": 1.8189894035458565e-12
       }
     }
+  },
+  "v8_nonvacuous_dkw": {
+    "CICIDS2017": {
+      "n_cal": 5000,
+      "n_c0": 4068,
+      "n_c1": 932,
+      "eps_4stratum_max": 0.055629064425911735,
+      "clean_fqr": "50/50",
+      "drift_fqr": "0/50",
+      "clean_fqr_pct": 100.0,
+      "drift_fqr_pct": 0.0,
+      "cp_ub_clean_pct": 100.0,
+      "poison_macro_f1": 97.9897973203916,
+      "poison_mfar": 0.0,
+      "poison_clean_bfrr": 100.0,
+      "poison_det_pct": 100.0
+    },
+    "CIC-IoT-2023": {
+      "n_cal": 5000,
+      "n_c0": 729,
+      "n_c1": 4271,
+      "eps_4stratum_max": 0.06289931966344844,
+      "clean_fqr": "0/50",
+      "drift_fqr": "0/50",
+      "clean_fqr_pct": 0.0,
+      "drift_fqr_pct": 0.0,
+      "cp_ub_clean_pct": 5.815507911697226,
+      "poison_macro_f1": 81.71507662039986,
+      "poison_mfar": 4.425531914893616,
+      "poison_clean_bfrr": 99.95136226354177,
+      "poison_det_pct": 100.0
+    }
+  },
+  "v8_exp3c_equal_info": {
+    "exp3c": {
+      "CICIDS2017": {
+        "B4@10%+Prov": {
+          "macro_f1": 93.76648665961311,
+          "macro_f1_std": 0.37815459064605855,
+          "mfar": 54.025157232704395,
+          "mfar_std": 2.1549486413851353,
+          "clean_ch_bfrr": 91.54784688995214,
+          "det_pct": 0.0
+        },
+        "B5@10%+Prov": {
+          "macro_f1": 96.54420512655247,
+          "macro_f1_std": 0.33139875624814585,
+          "mfar": 1.069182389937107,
+          "mfar_std": 0.6320676491271,
+          "clean_ch_bfrr": 89.1578947368421,
+          "det_pct": 0.0
+        },
+        "B6-ScoreCUSUM@10%": {
+          "macro_f1": 96.2723141480907,
+          "macro_f1_std": 0.3289424746277793,
+          "mfar": 0.0,
+          "mfar_std": 0.0,
+          "clean_ch_bfrr": 90.0,
+          "det_pct": 100.0
+        },
+        "VERIGATE": {
+          "macro_f1": 96.27197593136458,
+          "macro_f1_std": 0.3257565774910391,
+          "mfar": 0.0,
+          "mfar_std": 0.0,
+          "clean_ch_bfrr": 98.8087942173311,
+          "det_pct": 100.0
+        }
+      },
+      "UNSW-NB15": {
+        "B4@10%+Prov": {
+          "macro_f1": 86.94582801876648,
+          "macro_f1_std": 0.5259451880088052,
+          "mfar": 58.755555555555546,
+          "mfar_std": 1.1164317055182649,
+          "clean_ch_bfrr": 98.32222222222222,
+          "det_pct": 0.0
+        },
+        "B5@10%+Prov": {
+          "macro_f1": 90.03148627131222,
+          "macro_f1_std": 0.5708784495758563,
+          "mfar": 10.766666666666667,
+          "mfar_std": 0.5126787553359702,
+          "clean_ch_bfrr": 89.52962962962962,
+          "det_pct": 0.0
+        },
+        "B6-ScoreCUSUM@10%": {
+          "macro_f1": 91.71281305247676,
+          "macro_f1_std": 0.20252126470920792,
+          "mfar": 0.0,
+          "mfar_std": 0.0,
+          "clean_ch_bfrr": 80.0,
+          "det_pct": 100.0
+        },
+        "VERIGATE": {
+          "macro_f1": 91.21176336670325,
+          "macro_f1_std": 0.2744238261693574,
+          "mfar": 0.4,
+          "mfar_std": 0.3303570832737446,
+          "clean_ch_bfrr": 98.42892140718322,
+          "det_pct": 100.0
+        }
+      },
+      "TON_IoT": {
+        "B4@10%+Prov": {
+          "macro_f1": 90.16322340398983,
+          "macro_f1_std": 1.4003768276973816,
+          "mfar": 58.3,
+          "mfar_std": 0.6975264940319773,
+          "clean_ch_bfrr": 98.42592592592591,
+          "det_pct": 0.0
+        },
+        "B5@10%+Prov": {
+          "macro_f1": 97.7437519750608,
+          "macro_f1_std": 0.024272960256234908,
+          "mfar": 1.1555555555555557,
+          "mfar_std": 0.21198648920376573,
+          "clean_ch_bfrr": 96.02222222222221,
+          "det_pct": 0.0
+        },
+        "B6-ScoreCUSUM@10%": {
+          "macro_f1": 97.75653218623488,
+          "macro_f1_std": 0.03940463612456949,
+          "mfar": 0.0,
+          "mfar_std": 0.0,
+          "clean_ch_bfrr": 89.90654205607477,
+          "det_pct": 100.0
+        },
+        "VERIGATE": {
+          "macro_f1": 97.78335946323412,
+          "macro_f1_std": 0.05014502492794589,
+          "mfar": 0.5111111111111112,
+          "mfar_std": 1.4607625270706486,
+          "clean_ch_bfrr": 98.47155601190471,
+          "det_pct": 100.0
+        }
+      },
+      "CIC-IoT-2023": {
+        "B4@10%+Prov": {
+          "macro_f1": 78.40268087170281,
+          "macro_f1_std": 0.4929174488308803,
+          "mfar": 58.166666666666664,
+          "mfar_std": 0.5605332558057512,
+          "clean_ch_bfrr": 98.45555555555556,
+          "det_pct": 0.0
+        },
+        "B5@10%+Prov": {
+          "macro_f1": 77.15189039856946,
+          "macro_f1_std": 0.29979144523643914,
+          "mfar": 11.744444444444444,
+          "mfar_std": 0.9349853105071744,
+          "clean_ch_bfrr": 78.54814814814814,
+          "det_pct": 0.0
+        },
+        "B6-ScoreCUSUM@10%": {
+          "macro_f1": 79.94229668632829,
+          "macro_f1_std": 0.4252916821823765,
+          "mfar": 0.0,
+          "mfar_std": 0.0,
+          "clean_ch_bfrr": 30.0,
+          "det_pct": 100.0
+        },
+        "VERIGATE": {
+          "macro_f1": 80.67799740738054,
+          "macro_f1_std": 0.4687578094541959,
+          "mfar": 2.8888888888888884,
+          "mfar_std": 2.589151155051343,
+          "clean_ch_bfrr": 97.5257068112889,
+          "det_pct": 100.0
+        }
+      }
+    },
+    "op_sweep": {
+      "CICIDS2017": {
+        "VG u=0.01": {
+          "mfar": 0.0,
+          "clean_ch_bfrr": 99.36212226166518
+        },
+        "VG u=0.02": {
+          "mfar": 0.0,
+          "clean_ch_bfrr": 98.75758743958143
+        },
+        "VG u=0.05": {
+          "mfar": 0.0,
+          "clean_ch_bfrr": 97.28637479262848
+        },
+        "B4 trim=0.05": {
+          "mfar": 76.28930817610063,
+          "clean_ch_bfrr": 95.46889952153109
+        },
+        "B4 trim=0.10": {
+          "mfar": 54.088050314465406,
+          "clean_ch_bfrr": 91.60765550239235
+        },
+        "B4 trim=0.20": {
+          "mfar": 22.830188679245282,
+          "clean_ch_bfrr": 83.58851674641149
+        }
+      },
+      "UNSW-NB15": {
+        "VG u=0.01": {
+          "mfar": 0.37777777777777777,
+          "clean_ch_bfrr": 99.16219136607715
+        },
+        "VG u=0.02": {
+          "mfar": 0.37777777777777777,
+          "clean_ch_bfrr": 98.45746480367576
+        },
+        "VG u=0.05": {
+          "mfar": 0.37777777777777777,
+          "clean_ch_bfrr": 96.2571004241904
+        },
+        "B4 trim=0.05": {
+          "mfar": 77.04444444444445,
+          "clean_ch_bfrr": 98.52592592592592
+        },
+        "B4 trim=0.10": {
+          "mfar": 58.84444444444445,
+          "clean_ch_bfrr": 98.38518518518518
+        },
+        "B4 trim=0.20": {
+          "mfar": 24.866666666666667,
+          "clean_ch_bfrr": 97.12592592592593
+        }
+      }
+    }
+  },
+  "v8_exp4d_ckpt_replay": {
+    "CICIDS2017": {
+      "f1_noun": 95.91800195349309,
+      "f1_ascent": 96.01385529489455,
+      "f1_ckpt_replay": 95.57332676406811,
+      "f1_oracle": 95.52705421323222,
+      "dist_noun": 0.1683870330452919,
+      "dist_ascent": 0.17540541887283326,
+      "dist_ckpt_replay": 0.2621405363082886,
+      "ms_ascent": 5.183740006759763,
+      "ms_ckpt_replay": 0.3269999288022518,
+      "ms_retrain": 130.35016003996134
+    },
+    "UNSW-NB15": {
+      "f1_noun": 88.71341654191318,
+      "f1_ascent": 88.8045237750146,
+      "f1_ckpt_replay": 88.72293033965289,
+      "f1_oracle": 91.93170925859279,
+      "dist_noun": 0.19856283366680144,
+      "dist_ascent": 0.19881819784641266,
+      "dist_ckpt_replay": 0.2096327319741249,
+      "ms_ascent": 3.887050086632371,
+      "ms_ckpt_replay": 0.29923003166913986,
+      "ms_retrain": 122.41874998435378
+    },
+    "TON_IoT": {
+      "f1_noun": 97.79613932751198,
+      "f1_ascent": 97.78943730792476,
+      "f1_ckpt_replay": 97.77665709675068,
+      "f1_oracle": 97.76292229182191,
+      "dist_noun": 0.14637457579374313,
+      "dist_ascent": 0.1361866481602192,
+      "dist_ckpt_replay": 0.14840047508478166,
+      "ms_ascent": 4.145350027829409,
+      "ms_ckpt_replay": 0.3144599497318268,
+      "ms_retrain": 149.37020004726946
+    },
+    "CIC-IoT-2023": {
+      "f1_noun": 79.1756796337369,
+      "f1_ascent": 79.34577738668904,
+      "f1_ckpt_replay": 79.38551892120773,
+      "f1_oracle": 79.01821459810292,
+      "dist_noun": 0.20269815772771835,
+      "dist_ascent": 0.17543593049049377,
+      "dist_ckpt_replay": 0.18833313137292862,
+      "ms_ascent": 3.5781900864094496,
+      "ms_ckpt_replay": 0.26388000696897507,
+      "ms_retrain": 125.1844400074333
+    }
+  },
+  "v8_exp11_long_indep": {
+    "CICIDS2017": {
+      "clean_long": {
+        "macro_f1": 98.07697299077601,
+        "mfar": 0.0,
+        "clean_ch_bfrr": 98.92111755684469,
+        "det_pct": 0.0,
+        "rev_clusters": 0.0
+      },
+      "indep_pure_flip": {
+        "macro_f1": 98.02061072499593,
+        "mfar": 0.9044249385684038,
+        "clean_ch_bfrr": 93.58160181464135,
+        "det_pct": 100.0,
+        "rev_clusters": 1.8
+      },
+      "clean_label_boundary": {
+        "macro_f1": 98.21277829003758,
+        "mfar": 100.0,
+        "clean_ch_bfrr": 98.91233959589994,
+        "det_pct": 0.0,
+        "rev_clusters": 0.0
+      }
+    },
+    "CIC-IoT-2023": {
+      "clean_long": {
+        "macro_f1": 81.14406348955843,
+        "mfar": 0.0,
+        "clean_ch_bfrr": 98.19733333333333,
+        "det_pct": 0.0,
+        "rev_clusters": 0.0
+      },
+      "indep_pure_flip": {
+        "macro_f1": 81.03685012609597,
+        "mfar": 4.87747294320161,
+        "clean_ch_bfrr": 95.63827537880807,
+        "det_pct": 100.0,
+        "rev_clusters": 0.4
+      },
+      "clean_label_boundary": {
+        "macro_f1": 81.19527656271133,
+        "mfar": 98.29329986803705,
+        "clean_ch_bfrr": 98.37287016753926,
+        "det_pct": 0.0,
+        "rev_clusters": 0.0
+      }
+    }
+  },
+  "v8_exp7e_collinearity": {
+    "CICIDS2017": {
+      "corr_psi_disagree": 0.823198481868909,
+      "corr_dcf_mismatch": 0.9843704706362779
+    },
+    "UNSW-NB15": {
+      "corr_psi_disagree": 0.7125985675123803,
+      "corr_dcf_mismatch": 0.9797827744913378
+    },
+    "TON_IoT": {
+      "corr_psi_disagree": 0.8122294796548728,
+      "corr_dcf_mismatch": 0.9960011337072416
+    },
+    "CIC-IoT-2023": {
+      "corr_psi_disagree": 0.0016162654247198116,
+      "corr_dcf_mismatch": 0.9862858585277899
+    }
   }
 }
