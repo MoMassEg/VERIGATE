@@ -1,3 +1,4 @@
+from scipy.stats import wilcoxon
 import sys, os, json, time, copy, math
 from collections import deque
 import numpy as np
@@ -325,10 +326,15 @@ def run_v9_rolling_cal_and_large_dkw():
     early_idx = rng_sp.permutation(len(ds_cic.X_train))[:5000]
     X_cal_early, y_cal_early = ds_cic.X_train[early_idx], ds_cic.y_train[early_idx]
 
-    for mode_label, use_rolling in [("Static Early Cal (X_train)", False), ("Rolling Audited-Clean Cal", True)]:
+    for mode_label, roll_cfg in [
+        ("Static Early Cal (X_train)", None),
+        ("Rolling Audited-Clean (W=2500)", {"maxlen_unp": 2500, "maxlen_pro": 400, "flush_early": False}),
+        ("Fast-Window RollingCal (W=250, Flush)", {"maxlen_unp": 250, "maxlen_pro": 120, "flush_early": True}),
+    ]:
         clean_fqr = []
         for s_i in range(50):
             st = sim_cic.generate_stream(attack_mode="clean", seed=8000 + s_i, num_rounds=20, poison_rate=0.0)
+            use_rolling = roll_cfg is not None
             d = vg.VERIGATEDefender(
                 m0, th0, f0, ds_cic.X_anchor, ds_cic.y_anchor, ds_cic.m_anchor,
                 X_cal_early[:2500] if use_rolling else X_cal_early,
@@ -337,31 +343,44 @@ def run_v9_rolling_cal_and_large_dkw():
                 probe_rate=0.10, cal_rng_seed=1111 + s_i, cached_anchor_stats=anc_stats, class_weight=scw
             )
             rng_s = np.random.default_rng(8000 + s_i + 4242)
-            # Rolling FIFO buffers per class (unprobed/probed)
-            roll_unp = [deque(d.cal_unprobed[0].tolist(), maxlen=2500), deque(d.cal_unprobed[1].tolist(), maxlen=1000)]
-            roll_pro = [deque(d.cal_probed[0].tolist(), maxlen=400), deque(d.cal_probed[1].tolist(), maxlen=200)]
+            if use_rolling:
+                mu = roll_cfg["maxlen_unp"]
+                mp = roll_cfg["maxlen_pro"]
+                roll_unp = [deque(d.cal_unprobed[0][-mu:].tolist(), maxlen=mu), deque(d.cal_unprobed[1][-mu:].tolist(), maxlen=mu)]
+                roll_pro = [deque(d.cal_probed[0][-mp:].tolist(), maxlen=mp), deque(d.cal_probed[1][-mp:].tolist(), maxlen=mp)]
+                flushed = False
+                stream_aud_cnt = 0
             for b in st:
                 d.step(b, rng_s)
                 if use_rolling:
-                    # Update rolling clean calibration using audited-clean events from unrevoked sources!
-                    # (Simulate delayed audit availability at round end on 10% probed clean events)
+                    # Update rolling clean calibration using audited-clean events from unrevoked sources
                     xb_b, _ = b.tensors()
                     pm = rng_s.random(len(b.X)) < 0.10
                     aud_clean = pm & (b.y_cf == b.y_analyst) & (~np.isin(b.source_ids, list(d.revoked_sources)))
                     if aud_clean.any():
-                        zc = d._compute_nonconformity(xb_b, b.y_analyst, b.y_cf, pm, b.provenance_risk)
+                        zc_pro = d._compute_nonconformity(xb_b, b.y_analyst, b.y_cf, pm, b.provenance_risk)
+                        zc_unp = d._compute_nonconformity(xb_b, b.y_analyst, b.y_analyst, np.zeros(len(b.X), dtype=bool), b.provenance_risk)
+                        if roll_cfg["flush_early"] and not flushed and stream_aud_cnt == 0:
+                            # Seed fresh post-shift buffers on first audited-clean stream batch
+                            roll_unp = [deque(maxlen=mu), deque(maxlen=mu)]
+                            roll_pro = [deque(maxlen=mp), deque(maxlen=mp)]
+                            flushed = True
                         for idx_c in np.where(aud_clean)[0]:
                             cc = int(b.y_analyst[idx_c])
-                            roll_pro[cc].append(float(zc[idx_c]))
-                            roll_unp[cc].append(float(zc[idx_c]))
-                        d.cal_unprobed = (np.sort(np.asarray(roll_unp[0])), np.sort(np.asarray(roll_unp[1])))
-                        d.cal_probed = (np.sort(np.asarray(roll_pro[0])), np.sort(np.asarray(roll_pro[1])))
+                            roll_pro[cc].append(float(zc_pro[idx_c]))
+                            roll_unp[cc].append(float(zc_unp[idx_c]))
+                            stream_aud_cnt += 1
+                        if len(roll_unp[0]) >= 20 and len(roll_unp[1]) >= 10:
+                            d.cal_unprobed = (np.sort(np.asarray(roll_unp[0])), np.sort(np.asarray(roll_unp[1])))
+                        if len(roll_pro[0]) >= 10 and len(roll_pro[1]) >= 5:
+                            d.cal_probed = (np.sort(np.asarray(roll_pro[0])), np.sort(np.asarray(roll_pro[1])))
             clean_fqr.append(1 if d.any_tripped else 0)
 
-        # Also test 5 poisoned streams (rho=0.25) under RollingCal
+        # Also test 5 poisoned streams (rho=0.25) under this calibration mode
         pois_f1, pois_mfar, pois_det = [], [], []
         for seed in vg.CONFIG["seeds"][:5]:
             st = sim_cic.generate_stream(attack_mode="evidence_fabrication", seed=seed + 909, num_rounds=20, poison_rate=0.25)
+            use_rolling = roll_cfg is not None
             d = vg.VERIGATEDefender(
                 m0, th0, f0, ds_cic.X_anchor, ds_cic.y_anchor, ds_cic.m_anchor,
                 X_cal_early[:2500] if use_rolling else X_cal_early,
@@ -370,8 +389,13 @@ def run_v9_rolling_cal_and_large_dkw():
                 probe_rate=0.10, cal_rng_seed=seed + 100, cached_anchor_stats=anc_stats, class_weight=scw
             )
             rng_s = np.random.default_rng(seed + 909 + 4242)
-            roll_unp = [deque(d.cal_unprobed[0].tolist(), maxlen=2500), deque(d.cal_unprobed[1].tolist(), maxlen=1000)]
-            roll_pro = [deque(d.cal_probed[0].tolist(), maxlen=400), deque(d.cal_probed[1].tolist(), maxlen=200)]
+            if use_rolling:
+                mu = roll_cfg["maxlen_unp"]
+                mp = roll_cfg["maxlen_pro"]
+                roll_unp = [deque(d.cal_unprobed[0][-mu:].tolist(), maxlen=mu), deque(d.cal_unprobed[1][-mu:].tolist(), maxlen=mu)]
+                roll_pro = [deque(d.cal_probed[0][-mp:].tolist(), maxlen=mp), deque(d.cal_probed[1][-mp:].tolist(), maxlen=mp)]
+                flushed = False
+                stream_aud_cnt = 0
             for b in st:
                 d.step(b, rng_s)
                 if use_rolling:
@@ -379,13 +403,21 @@ def run_v9_rolling_cal_and_large_dkw():
                     pm = rng_s.random(len(b.X)) < 0.10
                     aud_clean = pm & (b.y_cf == b.y_analyst) & (~np.isin(b.source_ids, list(d.revoked_sources)))
                     if aud_clean.any():
-                        zc = d._compute_nonconformity(xb_b, b.y_analyst, b.y_cf, pm, b.provenance_risk)
+                        zc_pro = d._compute_nonconformity(xb_b, b.y_analyst, b.y_cf, pm, b.provenance_risk)
+                        zc_unp = d._compute_nonconformity(xb_b, b.y_analyst, b.y_analyst, np.zeros(len(b.X), dtype=bool), b.provenance_risk)
+                        if roll_cfg["flush_early"] and not flushed and stream_aud_cnt == 0:
+                            roll_unp = [deque(maxlen=mu), deque(maxlen=mu)]
+                            roll_pro = [deque(maxlen=mp), deque(maxlen=mp)]
+                            flushed = True
                         for idx_c in np.where(aud_clean)[0]:
                             cc = int(b.y_analyst[idx_c])
-                            roll_pro[cc].append(float(zc[idx_c]))
-                            roll_unp[cc].append(float(zc[idx_c]))
-                        d.cal_unprobed = (np.sort(np.asarray(roll_unp[0])), np.sort(np.asarray(roll_unp[1])))
-                        d.cal_probed = (np.sort(np.asarray(roll_pro[0])), np.sort(np.asarray(roll_pro[1])))
+                            roll_pro[cc].append(float(zc_pro[idx_c]))
+                            roll_unp[cc].append(float(zc_unp[idx_c]))
+                            stream_aud_cnt += 1
+                        if len(roll_unp[0]) >= 20 and len(roll_unp[1]) >= 10:
+                            d.cal_unprobed = (np.sort(np.asarray(roll_unp[0])), np.sort(np.asarray(roll_unp[1])))
+                        if len(roll_pro[0]) >= 10 and len(roll_pro[1]) >= 5:
+                            d.cal_probed = (np.sort(np.asarray(roll_pro[0])), np.sort(np.asarray(roll_pro[1])))
             ev = vg.evaluate_ids(d.model, ds_cic.X_test, ds_cic.y_test, ds_cic.m_test, ds_cic.minority_classes)
             met = vg.defender_stream_metrics(d, ev)
             pois_f1.append(met["macro_f1"] * 100.0); pois_mfar.append(met["mfar"]); pois_det.append(met["tripped"] * 100.0)
@@ -517,24 +549,86 @@ def run_v9_sequential_baselines(datasets, base_checkpoints):
 
             for m_name, d in [("B4@10%+Prov", d_b4), ("B6-CalScoreCUSUM@10%", d_sc), ("B7-BinomAudit@10%", d_b7), ("VERIGATE", d_vg)]:
                 ev = vg.evaluate_ids(d.model, ds.X_test, ds.y_test, ds.m_test, ds.minority_classes)
-                per_m[m_name].append(vg.defender_stream_metrics(d, ev))
+                m_rec = vg.defender_stream_metrics(d, ev)
+                m_rec["total_events"] = int(d.stats["total_events"])
+                per_m[m_name].append(m_rec)
 
         out["per_dataset"][ds_name] = {}
         for m_name in methods:
             ms = per_m[m_name]
             ttds = [x["ttd"] for x in ms if not math.isnan(x["ttd"])]
+            f1s = [x["macro_f1"] * 100.0 for x in ms]
+            mfars = [x["mfar"] for x in ms]
+            cc_bfrrs = [x["clean_ch_bfrr"] for x in ms]
+            bfrrs = [x["bfrr"] for x in ms]
+            oh_ms = [x["overhead_ms"] for x in ms]
             rec = {
-                "macro_f1": float(np.mean([x["macro_f1"] * 100.0 for x in ms])),
-                "mfar": float(np.mean([x["mfar"] for x in ms])),
-                "clean_ch_bfrr": float(np.mean([x["clean_ch_bfrr"] for x in ms])),
+                "macro_f1": float(np.mean(f1s)), "macro_f1_std": float(np.std(f1s, ddof=1)),
+                "mfar": float(np.mean(mfars)), "mfar_std": float(np.std(mfars, ddof=1)),
+                "clean_ch_bfrr": float(np.mean(cc_bfrrs)), "clean_ch_bfrr_std": float(np.std(cc_bfrrs, ddof=1)),
+                "bfrr": float(np.mean(bfrrs)), "bfrr_std": float(np.std(bfrrs, ddof=1)),
                 "det_pct": float(np.mean([x["tripped"] * 100.0 for x in ms])),
                 "ttd": float(np.mean(ttds)) if ttds else float("nan"),
+                "overhead_ms": float(np.mean(oh_ms)), "overhead_ms_std": float(np.std(oh_ms, ddof=1)),
+                "ms_per_event": float(np.mean(oh_ms) / max(ms[0]["total_events"], 1)),
             }
             out["per_dataset"][ds_name][m_name] = rec
             ttd_s = f"{rec['ttd']:.2f}" if not math.isnan(rec["ttd"]) else "ND"
-            rows.append([ds_name, m_name, f"{rec['macro_f1']:.2f}%", f"{rec['mfar']:.2f}%", f"{rec['clean_ch_bfrr']:.2f}%", f"{rec['det_pct']:.1f}%", ttd_s])
+            rows.append([
+                ds_name, m_name,
+                f"{rec['macro_f1']:.2f}+/-{rec['macro_f1_std']:.2f}",
+                f"{rec['mfar']:.2f}+/-{rec['mfar_std']:.2f}",
+                f"{rec['clean_ch_bfrr']:.2f}+/-{rec['clean_ch_bfrr_std']:.2f}",
+                f"{rec['det_pct']:.1f}%", ttd_s, f"{rec['overhead_ms']:.1f}ms"
+            ])
 
-    vg.print_table(["Dataset", "Method (rho=0.25)", "Macro-F1%", "MFAR%", "Clean-Ch BFRR%", "Det%", "TTD(R)"], rows, title="V9-B: Null-Calibrated ScoreCUSUM & Binomial Audit Martingale (10 Seeds)")
+        # Paired Wilcoxon tests: VERIGATE vs B6-CalScoreCUSUM@10% and B7-BinomAudit@10%
+        vg_ms = per_m["VERIGATE"]
+        out["per_dataset"][ds_name]["paired_tests"] = {}
+        for cmp_name in ["B6-CalScoreCUSUM@10%", "B7-BinomAudit@10%", "B4@10%+Prov"]:
+            c_ms = per_m[cmp_name]
+            pt_rec = {}
+            for key, mult in [("macro_f1", 100.0), ("mfar", 1.0), ("clean_ch_bfrr", 1.0), ("bfrr", 1.0)]:
+                diffs = np.array([vg_ms[i][key] * mult - c_ms[i][key] * mult for i in range(len(vg_ms))], dtype=float)
+                mean_d = float(np.mean(diffs))
+                sd_d = float(np.std(diffs, ddof=1)) if len(diffs) > 1 else 0.0
+                ci95 = 2.262 * sd_d / math.sqrt(len(diffs)) if len(diffs) == 10 else 1.96 * sd_d / math.sqrt(max(len(diffs), 1))
+                if np.allclose(diffs, 0.0):
+                    p_val = 1.0
+                else:
+                    try:
+                        _, p_val = wilcoxon(diffs, zero_method="wilcox", alternative="two-sided")
+                        p_val = float(p_val)
+                    except Exception:
+                        p_val = 1.0
+                pt_rec[key] = {"diff": mean_d, "ci95": float(ci95), "p_raw": p_val}
+            out["per_dataset"][ds_name]["paired_tests"][cmp_name] = pt_rec
+
+    # Holm-Bonferroni across 4 datasets per metric & comparator
+    stat_rows = []
+    for cmp_name in ["B6-CalScoreCUSUM@10%", "B7-BinomAudit@10%", "B4@10%+Prov"]:
+        for key in ["macro_f1", "mfar", "clean_ch_bfrr", "bfrr"]:
+            p_raws = [out["per_dataset"][ds_n]["paired_tests"][cmp_name][key]["p_raw"] for ds_n in datasets.keys()]
+            order = np.argsort(p_raws)
+            m_tests = len(p_raws)
+            adj = np.empty(m_tests, dtype=float)
+            running_max = 0.0
+            for rank, idx_o in enumerate(order):
+                val = min(1.0, p_raws[idx_o] * (m_tests - rank))
+                running_max = max(running_max, val)
+                adj[idx_o] = running_max
+            for idx_d, ds_n in enumerate(datasets.keys()):
+                rec_p = out["per_dataset"][ds_n]["paired_tests"][cmp_name][key]
+                rec_p["p_holm"] = float(adj[idx_d])
+                if cmp_name in ["B6-CalScoreCUSUM@10%", "B7-BinomAudit@10%"] and key in ["macro_f1", "mfar", "clean_ch_bfrr"]:
+                    stat_rows.append([
+                        ds_n, f"VERIGATE vs {cmp_name}", key,
+                        f"{rec_p['diff']:+.2f} +/- {rec_p['ci95']:.2f}",
+                        f"{rec_p['p_raw']:.4g}", f"{rec_p['p_holm']:.4g}"
+                    ])
+
+    vg.print_table(["Dataset", "Method (rho=0.25)", "Macro-F1%", "MFAR%", "Clean-Ch BFRR%", "Det%", "TTD(R)", "Time/Stream"], rows, title="V9-B: Null-Calibrated ScoreCUSUM & Binomial Audit Martingale (10 Seeds)")
+    vg.print_table(["Dataset", "Comparison", "Metric", "Delta (95% CI)", "p_raw", "p_holm"], stat_rows, title="V9-B Paired Wilcoxon Signed-Rank Tests (Holm-Bonferroni across 4 Datasets)")
     print(f"V9-B completed in {time.time() - t0:.1f}s")
     return out
 
@@ -591,6 +685,7 @@ def run_v9_sr_detector(datasets, base_checkpoints):
 
 
 def main():
+    only_v9b = "--only-v9b" in sys.argv
     with open(RESULTS_JSON, "r", encoding="utf-8") as f:
         res = json.load(f)
 
@@ -598,14 +693,16 @@ def main():
     datasets = loader.load_all(vg.CONFIG["dataset_budgets"], base_seed=42)
     ckpts = v7.build_base_checkpoints(datasets, vg.CONFIG["seeds"])
 
-    res["v9_rolling_cal_and_dkw600"] = run_v9_rolling_cal_and_large_dkw()
-    with open(RESULTS_JSON, "w", encoding="utf-8") as f: json.dump(res, f, indent=2)
+    if not only_v9b:
+        res["v9_rolling_cal_and_dkw600"] = run_v9_rolling_cal_and_large_dkw()
+        with open(RESULTS_JSON, "w", encoding="utf-8") as f: json.dump(res, f, indent=2)
 
     res["v9_sequential_baselines"] = run_v9_sequential_baselines(datasets, ckpts)
     with open(RESULTS_JSON, "w", encoding="utf-8") as f: json.dump(res, f, indent=2)
 
-    res["v9_sr_detector"] = run_v9_sr_detector(datasets, ckpts)
-    with open(RESULTS_JSON, "w", encoding="utf-8") as f: json.dump(res, f, indent=2)
+    if not only_v9b:
+        res["v9_sr_detector"] = run_v9_sr_detector(datasets, ckpts)
+        with open(RESULTS_JSON, "w", encoding="utf-8") as f: json.dump(res, f, indent=2)
 
     print("ALL V9 REMEDIATION EXPERIMENTS SAVED TO", RESULTS_JSON)
 
