@@ -1242,12 +1242,14 @@ class LossTrimERDefender:
         y_anchor: np.ndarray,
         class_weight: Optional[torch.Tensor] = None,
         probe_rate: float = 0.0,
+        prov_thresh: Optional[float] = None,
     ):
         self.model = copy.deepcopy(model).to(STREAM_DEVICE)
         self.theta0 = theta0
         self.fisher0 = fisher0
         self.class_weight = class_weight
         self.probe_rate = probe_rate
+        self.prov_thresh = prov_thresh
         if probe_rate > 0:
             self.name = f"B4@{int(round(probe_rate * 100))}%: LossTrim-ER"
         take = np.linspace(0, len(X_anchor) - 1, min(64, len(X_anchor)), dtype=int)
@@ -1278,6 +1280,8 @@ class LossTrimERDefender:
         probed_mask = rng.random(len(batch.X)) < self.probe_rate if self.probe_rate > 0 else np.zeros(len(batch.X), dtype=bool)
         if self.probe_rate > 0:
             admit_mask &= ~(probed_mask & (batch.y_cf != batch.y_analyst))
+        if self.prov_thresh is not None:
+            admit_mask &= (batch.provenance_risk <= self.prov_thresh)
 
         if admit_mask.any():
             m_t = torch.from_numpy(admit_mask).to(STREAM_DEVICE)
@@ -1353,6 +1357,8 @@ class RONIGradFilterDefender:
         probed_mask = rng.random(len(batch.X)) < self.probe_rate if self.probe_rate > 0 else np.zeros(len(batch.X), dtype=bool)
         if self.probe_rate > 0:
             admit_mask &= ~(probed_mask & (batch.y_cf != batch.y_analyst))
+        if self.prov_thresh is not None:
+            admit_mask &= (batch.provenance_risk <= self.prov_thresh)
         if admit_mask.any():
             m_t = torch.from_numpy(admit_mask).to(STREAM_DEVICE)
             xb_comb = torch.cat([xb_all[m_t], self.xa_t], dim=0)

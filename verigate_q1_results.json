@@ -20684,5 +20684,329 @@
       "corr_psi_disagree": 0.0016162654247198116,
       "corr_dcf_mismatch": 0.9862858585277899
     }
+  },
+  "v9_rolling_cal_and_dkw600": {
+    "Static Early Cal (X_train)": {
+      "temporal_clean_fqr": "50/50 (100.0%)",
+      "pois_f1": 91.24715266159697,
+      "pois_mfar": 0.22988505747126436,
+      "pois_det": 100.0
+    },
+    "Rolling Audited-Clean Cal": {
+      "temporal_clean_fqr": "20/50 (40.0%)",
+      "pois_f1": 97.7833695985767,
+      "pois_mfar": 0.22988505747126436,
+      "pois_det": 100.0
+    },
+    "dkw_600_iot23": {
+      "n_cal": 5000,
+      "n_c0": 729,
+      "n_c1": 4271,
+      "configs": {
+        "a0.05_q0.1": {
+          "alpha": 0.05,
+          "q": 0.1,
+          "n_streams": 300,
+          "clean_fqr": "0/150",
+          "drift_fqr": "0/150",
+          "cp_ub_pct": 0.993608194445772,
+          "pois_mfar": 19.464285714285715,
+          "pois_ttd": 6.0,
+          "pois_det": 100.0
+        },
+        "a0.05_q0.25": {
+          "alpha": 0.05,
+          "q": 0.25,
+          "n_streams": 100,
+          "clean_fqr": "0/50",
+          "drift_fqr": "0/50",
+          "cp_ub_pct": 2.951304960703993,
+          "pois_mfar": 17.410714285714285,
+          "pois_ttd": 5.4,
+          "pois_det": 100.0
+        },
+        "a0.1_q0.1": {
+          "alpha": 0.1,
+          "q": 0.1,
+          "n_streams": 100,
+          "clean_fqr": "0/50",
+          "drift_fqr": "0/50",
+          "cp_ub_pct": 2.951304960703993,
+          "pois_mfar": 14.357142857142858,
+          "pois_ttd": 4.8,
+          "pois_det": 100.0
+        },
+        "a0.1_q0.25": {
+          "alpha": 0.1,
+          "q": 0.25,
+          "n_streams": 100,
+          "clean_fqr": "0/50",
+          "drift_fqr": "0/50",
+          "cp_ub_pct": 2.951304960703993,
+          "pois_mfar": 12.767857142857142,
+          "pois_ttd": 4.6,
+          "pois_det": 100.0
+        }
+      }
+    }
+  },
+  "v9_sequential_baselines": {
+    "calibrated_cusum_h": 14.0,
+    "per_dataset": {
+      "CICIDS2017": {
+        "B4@10%+Prov": {
+          "macro_f1": 94.50715553192444,
+          "mfar": 7.3584905660377355,
+          "clean_ch_bfrr": 93.27990430622008,
+          "det_pct": 0.0,
+          "ttd": NaN
+        },
+        "B6-CalScoreCUSUM@10%": {
+          "macro_f1": 95.99575892425686,
+          "mfar": 0.0,
+          "clean_ch_bfrr": 99.11179295052209,
+          "det_pct": 100.0,
+          "ttd": 1.0
+        },
+        "B7-BinomAudit@10%": {
+          "macro_f1": 93.5357200047813,
+          "mfar": 83.71069182389937,
+          "clean_ch_bfrr": 99.69791457683934,
+          "det_pct": 30.0,
+          "ttd": 13.333333333333334
+        },
+        "VERIGATE": {
+          "macro_f1": 96.22803413583786,
+          "mfar": 0.0,
+          "clean_ch_bfrr": 98.8087942173311,
+          "det_pct": 100.0,
+          "ttd": 1.0
+        }
+      },
+      "UNSW-NB15": {
+        "B4@10%+Prov": {
+          "macro_f1": 90.83365009799341,
+          "mfar": 2.4000000000000004,
+          "clean_ch_bfrr": 84.81851851851852,
+          "det_pct": 0.0,
+          "ttd": NaN
+        },
+        "B6-CalScoreCUSUM@10%": {
+          "macro_f1": 91.5366831082703,
+          "mfar": 0.0,
+          "clean_ch_bfrr": 99.20679027661951,
+          "det_pct": 100.0,
+          "ttd": 1.0
+        },
+        "B7-BinomAudit@10%": {
+          "macro_f1": 91.6443056486903,
+          "mfar": 13.0,
+          "clean_ch_bfrr": 99.76801655444616,
+          "det_pct": 100.0,
+          "ttd": 3.7
+        },
+        "VERIGATE": {
+          "macro_f1": 91.24642778365634,
+          "mfar": 0.4,
+          "clean_ch_bfrr": 98.42892140718322,
+          "det_pct": 100.0,
+          "ttd": 1.7
+        }
+      },
+      "TON_IoT": {
+        "B4@10%+Prov": {
+          "macro_f1": 97.76196529773112,
+          "mfar": 1.1111111111111112,
+          "clean_ch_bfrr": 95.92962962962963,
+          "det_pct": 0.0,
+          "ttd": NaN
+        },
+        "B6-CalScoreCUSUM@10%": {
+          "macro_f1": 97.76931205051274,
+          "mfar": 0.0,
+          "clean_ch_bfrr": 98.85009343653104,
+          "det_pct": 100.0,
+          "ttd": 1.0
+        },
+        "B7-BinomAudit@10%": {
+          "macro_f1": 97.76931205051274,
+          "mfar": 10.566666666666666,
+          "clean_ch_bfrr": 99.731095898164,
+          "det_pct": 100.0,
+          "ttd": 3.2
+        },
+        "VERIGATE": {
+          "macro_f1": 97.77697896227366,
+          "mfar": 0.5111111111111112,
+          "clean_ch_bfrr": 98.47155601190471,
+          "det_pct": 100.0,
+          "ttd": 1.4
+        }
+      },
+      "CIC-IoT-2023": {
+        "B4@10%+Prov": {
+          "macro_f1": 78.86143503373275,
+          "mfar": 7.4222222222222225,
+          "clean_ch_bfrr": 83.01481481481481,
+          "det_pct": 0.0,
+          "ttd": NaN
+        },
+        "B6-CalScoreCUSUM@10%": {
+          "macro_f1": 80.10488972430716,
+          "mfar": 0.0,
+          "clean_ch_bfrr": 89.05358547149592,
+          "det_pct": 100.0,
+          "ttd": 1.0
+        },
+        "B7-BinomAudit@10%": {
+          "macro_f1": 79.30120286691138,
+          "mfar": 15.955555555555554,
+          "clean_ch_bfrr": 99.68229170970427,
+          "det_pct": 100.0,
+          "ttd": 4.3
+        },
+        "VERIGATE": {
+          "macro_f1": 80.66070435111354,
+          "mfar": 2.8888888888888884,
+          "clean_ch_bfrr": 97.5257068112889,
+          "det_pct": 100.0,
+          "ttd": 2.4
+        }
+      }
+    }
+  },
+  "v9_sr_detector": {
+    "low_rate_ons_evasion": {
+      "CICIDS2017": {
+        "VERIGATE-ONS": {
+          "det_pct": 0.0,
+          "ttd": NaN,
+          "pre_det_pois": 5.6,
+          "macro_f1": 96.18603434899816,
+          "mfar": 24.347826086956523
+        },
+        "VERIGATE-SR": {
+          "det_pct": 20.0,
+          "ttd": 16.0,
+          "pre_det_pois": 5.4,
+          "macro_f1": 95.7124910654317,
+          "mfar": 23.478260869565215
+        }
+      },
+      "UNSW-NB15": {
+        "VERIGATE-ONS": {
+          "det_pct": 0.0,
+          "ttd": NaN,
+          "pre_det_pois": 37.0,
+          "macro_f1": 91.89782938191085,
+          "mfar": 52.857142857142854
+        },
+        "VERIGATE-SR": {
+          "det_pct": 60.0,
+          "ttd": 14.333333333333334,
+          "pre_det_pois": 32.0,
+          "macro_f1": 91.54569073756446,
+          "mfar": 48.85714285714286
+        }
+      },
+      "TON_IoT": {
+        "VERIGATE-ONS": {
+          "det_pct": 0.0,
+          "ttd": NaN,
+          "pre_det_pois": 48.6,
+          "macro_f1": 97.79613899121858,
+          "mfar": 69.42857142857142
+        },
+        "VERIGATE-SR": {
+          "det_pct": 0.0,
+          "ttd": NaN,
+          "pre_det_pois": 48.6,
+          "macro_f1": 97.78401894915164,
+          "mfar": 69.42857142857142
+        }
+      },
+      "CIC-IoT-2023": {
+        "VERIGATE-ONS": {
+          "det_pct": 0.0,
+          "ttd": NaN,
+          "pre_det_pois": 59.8,
+          "macro_f1": 80.35601587189176,
+          "mfar": 85.42857142857143
+        },
+        "VERIGATE-SR": {
+          "det_pct": 0.0,
+          "ttd": NaN,
+          "pre_det_pois": 59.8,
+          "macro_f1": 80.25895358321682,
+          "mfar": 85.42857142857143
+        }
+      }
+    },
+    "benign_dilution_attack": {
+      "CICIDS2017": {
+        "VERIGATE-ONS": {
+          "det_pct": 100.0,
+          "ttd": 6.2,
+          "pre_det_pois": 11.8,
+          "macro_f1": 96.16073339036578,
+          "mfar": 6.820809248554913
+        },
+        "VERIGATE-SR": {
+          "det_pct": 100.0,
+          "ttd": 3.8,
+          "pre_det_pois": 9.2,
+          "macro_f1": 95.26008666096737,
+          "mfar": 5.317919075144508
+        }
+      },
+      "UNSW-NB15": {
+        "VERIGATE-ONS": {
+          "det_pct": 100.0,
+          "ttd": 4.4,
+          "pre_det_pois": 32.2,
+          "macro_f1": 87.69334868221752,
+          "mfar": 7.318181818181818
+        },
+        "VERIGATE-SR": {
+          "det_pct": 100.0,
+          "ttd": 2.8,
+          "pre_det_pois": 28.2,
+          "macro_f1": 88.68547494048883,
+          "mfar": 6.409090909090909
+        }
+      },
+      "TON_IoT": {
+        "VERIGATE-ONS": {
+          "det_pct": 100.0,
+          "ttd": 5.6,
+          "pre_det_pois": 40.4,
+          "macro_f1": 97.75653218623488,
+          "mfar": 9.272727272727273
+        },
+        "VERIGATE-SR": {
+          "det_pct": 100.0,
+          "ttd": 3.4,
+          "pre_det_pois": 44.2,
+          "macro_f1": 97.79487212596464,
+          "mfar": 10.045454545454545
+        }
+      },
+      "CIC-IoT-2023": {
+        "VERIGATE-ONS": {
+          "det_pct": 100.0,
+          "ttd": 9.0,
+          "pre_det_pois": 108.2,
+          "macro_f1": 57.20412444182996,
+          "mfar": 25.772727272727273
+        },
+        "VERIGATE-SR": {
+          "det_pct": 100.0,
+          "ttd": 4.8,
+          "pre_det_pois": 78.2,
+          "macro_f1": 69.40720398594813,
+          "mfar": 20.863636363636363
+        }
+      }
+    }
   }
 }
